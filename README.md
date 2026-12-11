@@ -62,8 +62,15 @@ binary may not understand a newer trace format.
 
 ## Quick Start
 
-Plugin use (editor side): clone or copy this repository to `<Project>/Plugins/InsightCore`; the
-`InsightCore` module loads with the project and other plugins can depend on it by name.
+Plugin use (editor side): install this repository into `<Project>/Plugins/InsightCore`; the
+`InsightCore` module then loads with the project and other plugins can depend on it by name.
+Use a **sparse checkout** for that install: the repository also carries the CLI sources and the
+smoke-test trace, which an editor plugin does not need.
+
+```powershell
+git clone --depth 1 --filter=blob:none --sparse https://github.com/9087/InsightCli.git <Project>/Plugins/InsightCore
+# add \"Programs Scripts\" when this checkout is also used to build the CLI`r`ngit -C <Project>/Plugins/InsightCore sparse-checkout set Source
+```
 
 Build the CLI (a Program target needs a **source** engine — installed engines refuse Program targets):
 
