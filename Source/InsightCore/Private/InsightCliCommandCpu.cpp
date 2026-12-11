@@ -8,6 +8,7 @@
 #include "TraceServices/Model/AnalysisSession.h"
 #include "TraceServices/Model/Threads.h"
 #include "TraceServices/Model/TimingProfiler.h"
+#include "InsightCliTraceCompat.h"
 
 namespace UE::InsightCli::Internal
 {
@@ -288,12 +289,12 @@ bool BuildCpuTopSamples(
 			return false;
 		}
 
-		TraceServices::FCreateAggreationParams Params;
+		UE::InsightCli::TraceCompat::FAggregationParams Params;
 		Params.IntervalStart = IntervalStartSec.IsSet() ? FMath::Max(0.0, IntervalStartSec.GetValue()) : 0.0;
 		const double DefaultEndSec = Session->GetDurationSeconds();
 		Params.IntervalEnd = IntervalEndSec.IsSet() ? FMath::Min(DefaultEndSec, FMath::Max(Params.IntervalStart, IntervalEndSec.GetValue())) : DefaultEndSec;
 		Params.IntervalEnd = FMath::Max(Params.IntervalStart + KINDA_SMALL_NUMBER, Params.IntervalEnd);
-		Params.IncludeGpu = false;
+		UE::InsightCli::TraceCompat::SetIncludeGpu(Params, false);
 		Params.FrameType = ETraceFrameType::TraceFrameType_Count;
 		if (CpuThreadId.IsSet())
 		{
@@ -332,7 +333,7 @@ bool BuildCpuTopSamples(
 	while (Reader->IsValid())
 	{
 		const TraceServices::FTimingProfilerAggregatedStats* Row = Reader->GetCurrentRow();
-		if (Row != nullptr && Row->Timer != nullptr && !Row->Timer->IsGpuTimer)
+		if (Row != nullptr && Row->Timer != nullptr && !UE::InsightCli::TraceCompat::IsGpuTimer(*Row->Timer))
 		{
 			FCpuScopeSample Sample;
 			Sample.ScopeName = Row->Timer->Name != nullptr ? Row->Timer->Name : TEXT("<unknown>");

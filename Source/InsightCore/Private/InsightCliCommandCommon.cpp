@@ -16,6 +16,17 @@
 #include <excpt.h>
 #endif
 
+// MSVC defines _CPPUNWIND when C++ exceptions are enabled; editor targets enable
+// them for every module, and a __try guard is then rejected in a function that
+// has unwinding objects (C2712). The guard therefore only exists in builds with
+// exceptions disabled (the console program); the editor relies on TraceServices'
+// own handling and reports the failure instead of catching the access violation.
+#if PLATFORM_WINDOWS && !defined(_CPPUNWIND)
+#define INSIGHTCLI_HAS_SEH 1
+#else
+#define INSIGHTCLI_HAS_SEH 0
+#endif
+
 namespace UE::InsightCli::Internal
 {
 namespace
@@ -34,7 +45,7 @@ TSharedPtr<const TraceServices::IAnalysisSession> StartAnalysisSafely(
 {
 	OutSehCode = 0;
 
-#if PLATFORM_WINDOWS
+#if INSIGHTCLI_HAS_SEH
 	__try
 	{
 		return AnalysisService->StartAnalysis(*TracePath);

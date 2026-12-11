@@ -39,11 +39,22 @@ Tools/                       Validation / performance comparison scripts
 
 ## Engine Compatibility
 
-The sources currently build against UE 5.5 TraceServices APIs. Newer engine releases
-changed parts of that API surface (some calls deprecated, some removed, for example
-`FCreateAggreationParams` and `ITimingProfilerTimer::IsGpuTimer` are gone in UE 5.8),
-so building the `InsightCore` module against UE 5.6+ needs those call sites ported to
-the current TraceServices reader APIs.
+`Source/InsightCore/Private/InsightCliTraceCompat.h` isolates the TraceServices API
+differences so the same sources build for both engine lines:
+
+- **UE 5.5** (the console program, the source-engine setup this repository was
+  bootstrapped against).
+- **UE 5.8** (an installed engine, where the module loads as the `InsightCore` plugin).
+
+The shim handles the renames made in UE 5.6 (`FCreateAggreationParams` ->
+`FCreateAggregationParams`, the per-timer `IsGpuTimer` flag -> `ETimingProfilerTimerType`,
+and the split of the single GPU timeline into the old GPU1/GPU2 timelines). Middle
+versions are assumed to follow the 5.6+ shape.
+
+The Windows access-violation guard around trace loading (`__try`) is only compiled when
+C++ exceptions are disabled: editor targets enable exceptions for every module, where
+MSVC rejects `__try` in a function with unwinding objects (C2712). The console program
+keeps the guard; the editor plugin reports the failure through the normal error path.
 
 The CLI binary is always built for one engine version, and the version that recorded
 the trace should be used to read it: newer binaries read older traces, while an older

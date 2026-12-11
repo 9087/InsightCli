@@ -38,7 +38,7 @@ param(
 $ErrorActionPreference = 'Stop'
 
 $repo = Split-Path -Parent $PSScriptRoot
-$programs = Join-Path $EngineRoot 'Source/Programs'
+$programs = Join-Path $EngineRoot 'Engine/Source/Programs'
 $buildBat = Join-Path $EngineRoot 'Engine/Build/BatchFiles/Build.bat'
 if (-not (Test-Path $buildBat)) {
     throw "No source engine at '$EngineRoot' (missing Engine/Build/BatchFiles/Build.bat). An installed engine cannot build Program targets."

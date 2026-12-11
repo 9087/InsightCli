@@ -6,6 +6,7 @@
 #include "TraceServices/Containers/Tables.h"
 #include "TraceServices/Model/AnalysisSession.h"
 #include "TraceServices/Model/TimingProfiler.h"
+#include "InsightCliTraceCompat.h"
 
 namespace UE::InsightCli::Internal
 {
@@ -46,10 +47,10 @@ bool BuildGpuTopSamples(
 			RequestedEndSec = RequestedStartSec + KINDA_SMALL_NUMBER;
 		}
 
-		TraceServices::FCreateAggreationParams Params;
+		UE::InsightCli::TraceCompat::FAggregationParams Params;
 		Params.IntervalStart = RequestedStartSec;
 		Params.IntervalEnd = RequestedEndSec;
-		Params.IncludeGpu = true;
+		UE::InsightCli::TraceCompat::SetIncludeGpu(Params, true);
 		Params.FrameType = ETraceFrameType::TraceFrameType_Count;
 		Params.CpuThreadFilter = [](uint32)
 		{
@@ -76,7 +77,7 @@ bool BuildGpuTopSamples(
 	while (Reader->IsValid())
 	{
 		const TraceServices::FTimingProfilerAggregatedStats* Row = Reader->GetCurrentRow();
-		if (Row != nullptr && Row->Timer != nullptr && Row->Timer->IsGpuTimer)
+		if (Row != nullptr && Row->Timer != nullptr && UE::InsightCli::TraceCompat::IsGpuTimer(*Row->Timer))
 		{
 			FGpuScopeSample Sample;
 			Sample.ScopeName = Row->Timer->Name != nullptr ? Row->Timer->Name : TEXT("<unknown>");

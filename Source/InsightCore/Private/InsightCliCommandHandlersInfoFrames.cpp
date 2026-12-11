@@ -6,6 +6,7 @@
 #include "TraceServices/Containers/Tables.h"
 #include "TraceServices/Model/AnalysisSession.h"
 #include "TraceServices/Model/TimingProfiler.h"
+#include "InsightCliTraceCompat.h"
 
 namespace UE::InsightCli::Internal
 {
@@ -111,10 +112,10 @@ bool BuildStatGroupBreakdownData(
 			return false;
 		}
 
-		TraceServices::FCreateAggreationParams Params;
+		UE::InsightCli::TraceCompat::FAggregationParams Params;
 		Params.IntervalStart = FMath::Max(0.0, Frame.FrameStartMs / 1000.0);
 		Params.IntervalEnd = FMath::Max(Params.IntervalStart + KINDA_SMALL_NUMBER, Frame.FrameEndMs / 1000.0);
-		Params.IncludeGpu = false;
+		UE::InsightCli::TraceCompat::SetIncludeGpu(Params, false);
 		Params.FrameType = ETraceFrameType::TraceFrameType_Count;
 		Params.CpuThreadFilter = [](uint32)
 		{
@@ -141,7 +142,7 @@ bool BuildStatGroupBreakdownData(
 	while (Reader->IsValid())
 	{
 		const TraceServices::FTimingProfilerAggregatedStats* Row = Reader->GetCurrentRow();
-		if (Row != nullptr && Row->Timer != nullptr && !Row->Timer->IsGpuTimer)
+		if (Row != nullptr && Row->Timer != nullptr && !UE::InsightCli::TraceCompat::IsGpuTimer(*Row->Timer))
 		{
 			const FString ScopeName = Row->Timer->Name != nullptr ? Row->Timer->Name : TEXT("<unknown>");
 			const FString Bucket = ClassifyCpuStatGroup(ScopeName);
