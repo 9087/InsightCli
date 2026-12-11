@@ -1,7 +1,23 @@
-# InsightCli
+# InsightCli / InsightCore
 
-InsightCli is a command-line tool for quick trace inspection and performance triage.
-It reads `.utrace` / `.trace` inputs and returns machine-friendly JSON output for automation, dashboards, and scripting.
+Two products share this repository:
+
+- **InsightCore** — a runtime UE module (also shipped as the `InsightCore.uplugin` plugin) that opens `.utrace` / `.trace` files and answers the analysis commands as JSON.
+- **InsightCli** — a thin console program over InsightCore that returns the same JSON for automation, dashboards, and scripting.
+
+The split lets an editor plugin consume the exact same analysis code as the CLI, instead of shipping a prebuilt executable that would have to be rebuilt for every engine version.
+
+## Repository Layout
+
+```text
+InsightCore.uplugin          Plugin descriptor: clone the repository into <Project>/Plugins/InsightCore
+Source/InsightCore/          Runtime module: trace session, command handlers, JSON contracts
+Programs/InsightCli/         Console program: argument parsing, help/schema output, main()
+Scripts/build-cli.ps1        Stages both modules into a source engine and builds InsightCli
+Documents/                   User manuals
+Tests/                       Smoke test scripts and sample traces
+Tools/                       Validation / performance comparison scripts
+```
 
 ## What It Can Do
 
@@ -21,13 +37,31 @@ It reads `.utrace` / `.trace` inputs and returns machine-friendly JSON output fo
 - Counters and memory: `counters list`, `counters series`, `counters stats`, `memory summary`, `memory peak`, `memory tags`, `memory diff`, `memory alloc-top`, `memory leak-suspect`
 - Marks and symbols: `marks search`, `marks around`, `symbols resolve`
 
+## Engine Compatibility
+
+The sources currently build against UE 5.5 TraceServices APIs. Newer engine releases
+changed parts of that API surface (some calls deprecated, some removed, for example
+`FCreateAggreationParams` and `ITimingProfilerTimer::IsGpuTimer` are gone in UE 5.8),
+so building the `InsightCore` module against UE 5.6+ needs those call sites ported to
+the current TraceServices reader APIs.
+
+The CLI binary is always built for one engine version, and the version that recorded
+the trace should be used to read it: newer binaries read older traces, while an older
+binary may not understand a newer trace format.
+
 ## Quick Start
 
-Build:
+Plugin use (editor side): clone or copy this repository to `<Project>/Plugins/InsightCore`; the
+`InsightCore` module loads with the project and other plugins can depend on it by name.
+
+Build the CLI (a Program target needs a **source** engine — installed engines refuse Program targets):
 
 ```powershell
-Engine/Build/BatchFiles/Build.bat InsightCli Win64 Development
+.\Scripts\build-cli.ps1 -EngineRoot C:\PROJECTS\UnrealEngine
 ```
+
+The script mirrors `Source/InsightCore` and `Programs/InsightCli` into
+`<Engine>/Source/Programs` and runs `Build.bat InsightCli Win64 Development`.
 
 Run:
 

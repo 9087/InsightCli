@@ -1,0 +1,18 @@
+{
+	"FileVersion": 3,
+	"Version": 1,
+	"VersionName": "0.1.0",
+	"FriendlyName": "Insight Core",
+	"Description": "Trace analysis core library used by InsightCli and editor-side tooling. Reads .utrace/.trace files and answers frame, CPU, GPU, memory, I/O and networking questions as JSON.",
+	"Category": "Developer Tools",
+	"CreatedBy": "9087",
+	"CanContainContent": false,
+	"EnabledByDefault": true,
+	"Modules": [
+		{
+			"Name": "InsightCore",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	]
+}
