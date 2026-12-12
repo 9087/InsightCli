@@ -3,6 +3,7 @@
 #pragma once
 
 #include "InsightCliTypes.h"
+#include "InsightCoreApi.h"
 
 #include "Containers/Array.h"
 #include "Templates/Function.h"
@@ -33,7 +34,7 @@ struct FInsightCliCommandCatalogEntry
 	bool bMayBeEmpty = true;
 };
 
-FInsightCliResponse ExecuteCommand(const FInsightCliRequest& Request);
-FInsightCliResponse ExecuteCommandWithSharedContext(const FInsightCliRequest& Request, const Internal::FTraceContext& SharedContext);
-void EnumerateCommandCatalog(TFunctionRef<void(const FInsightCliCommandCatalogEntry&)> Visitor);
+INSIGHTCORE_API FInsightCliResponse ExecuteCommand(const FInsightCliRequest& Request);
+INSIGHTCORE_API FInsightCliResponse ExecuteCommandWithSharedContext(const FInsightCliRequest& Request, const Internal::FTraceContext& SharedContext);
+INSIGHTCORE_API void EnumerateCommandCatalog(TFunctionRef<void(const FInsightCliCommandCatalogEntry&)> Visitor);
 }

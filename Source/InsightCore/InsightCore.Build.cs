@@ -14,6 +14,8 @@ public class InsightCore : ModuleRules
 	public InsightCore(ReadOnlyTargetRules Target) : base(Target)
 	{
 		PCHUsage = PCHUsageMode.UseExplicitOrSharedPCHs;
+		// Mark the module itself, so InsightCoreApi.h exports the shared entry points.
+		PrivateDefinitions.Add("INSIGHTCORE_EXPORTS");
 
 		// Public headers expose JSON types, so Json must be public too.
 		PublicDependencyModuleNames.AddRange(
